@@ -1,0 +1,29 @@
+name: authnauthz
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: authnauthz-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - authnauthz-redis-data:/data
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: authnauthz-redisinsight
+    ports:
+      - "8001:5540"
+    depends_on:
+      - redis
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: authnauthz-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  authnauthz-redis-data:
