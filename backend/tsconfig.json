@@ -1,7 +1,7 @@
 {
     "compilerOptions": {
-        "module": "nodenext",
-        "moduleResolution": "nodenext",
+        "module": "Nodenext",
+        "moduleResolution": "Nodenext",
         "target": "ES2022",
         "types": [],
         "outDir": "dist",
