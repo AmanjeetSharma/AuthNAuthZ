@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 // import { logger } from "../app/config/logger.js";
 import routes from "./routes.js";
 import { errorHandler } from "../middlewares/error.middleware.js";
+import { notFoundHandler } from "../middlewares/notFound.middleware.js";
 
 const app: Express = express();
 
@@ -33,7 +34,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-app.use(routes);
+app.use("/api/v1", routes);
+
+app.use(notFoundHandler);
 
 app.use(errorHandler);
 
