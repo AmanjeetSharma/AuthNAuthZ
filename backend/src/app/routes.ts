@@ -1,31 +1,35 @@
-
-import { Router } from "express";
-import { prisma } from "./config/database.js";
+import { Router, type RequestHandler } from "express";
+import { checkReadiness } from "./lifecycle/health-check.js";
 
 const router = Router();
 
-router.get("/health", async (_req, res) => {
-    try {
-        await prisma.$queryRaw`SELECT 1`;
-
-        return res.status(200).json({
-            success: true,
-            message: "AuthNAuthZ API is healthy",
-            services: {
-                database: "connected",
-            },
-            timestamp: new Date().toISOString(),
-        });
-    } catch {
-        return res.status(503).json({
-            success: false,
-            message: "Service unavailable",
-            services: {
-                database: "disconnected",
-            },
-            timestamp: new Date().toISOString(),
-        });
-    }
+router.get("/health/live", (_req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "AuthNAuthZ API is alive",
+        timestamp: new Date().toISOString()
+    });
 });
+
+const readinessHandler: RequestHandler = async (_req, res) => {
+
+    const health = await checkReadiness();
+
+    res.status(health.healthy ? 200 : 503).json({
+        success: health.healthy,
+
+        message: health.healthy
+            ? "AuthNAuthZ API is healthy"
+            : "Service unavailable",
+
+        services: health.services,
+
+        timestamp: health.timestamp
+    });
+};
+
+router.get("/health", readinessHandler);
+
+router.get("/health/ready", readinessHandler);
 
 export default router;

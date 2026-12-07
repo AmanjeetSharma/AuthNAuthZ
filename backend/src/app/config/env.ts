@@ -18,6 +18,8 @@ const envSchema = z.object({
         .default("info"),
 
     CLIENT_ORIGIN: z.url().default("http://localhost:5173"),
+
+    REDIS_URL: z.url().refine((value) => value.startsWith("redis://") || value.startsWith("rediss://"), "Invalid Redis connection URL"),
 });
 
 export const env = envSchema.parse(process.env);

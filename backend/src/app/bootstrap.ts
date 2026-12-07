@@ -1,60 +1,40 @@
-
-import { createServer, type Server } from "node:http";
-import app from "./app.js";
-import { env } from "./config/env.js";
-import {
-    connectDatabase,
-    disconnectDatabase,
-} from "./config/database.js";
 import { logger } from "./config/logger.js";
 
-let server: Server | undefined;
-let isShuttingDown = false;
+import { startup } from "./lifecycle/startup.js";
 
-const shutdown = async (signal: string): Promise<void> => {
-    if (isShuttingDown) return;
-
-    isShuttingDown = true;
-    logger.info(`${signal} received. Shutting down gracefully...`);
-
-    try {
-        if (server) {
-            await new Promise<void>((resolve, reject) => {
-                server!.close((error) => {
-                    if (error) reject(error);
-                    else resolve();
-                });
-            });
-        }
-
-        await disconnectDatabase();
-
-        logger.info("Application shut down successfully");
-        process.exit(0);
-    } catch (error) {
-        logger.error({ error }, "Error during shutdown");
-        process.exit(1);
-    }
-};
+import {
+    gracefulShutdown,
+    cleanupInfrastructure
+} from "./lifecycle/graceful-shutdown.js";
 
 export const bootstrap = async (): Promise<void> => {
+
     try {
-        await connectDatabase();
+        const server = await startup();
 
-        server = createServer(app);
-
-        server.listen(env.PORT, () => {
-            logger.info(`Server running on port ${env.PORT}`);
+        process.once("SIGINT", () => {
+            void gracefulShutdown(server, "SIGINT");
         });
 
-        process.on("SIGINT", () => void shutdown("SIGINT"));
-        process.on("SIGTERM", () => void shutdown("SIGTERM"));
+        process.once("SIGTERM", () => {
+            void gracefulShutdown(server, "SIGTERM");
+        });
+
     } catch (error) {
-        logger.error({ error }, "Application startup failed");
 
-        await disconnectDatabase().catch((disconnectError) => {
-            logger.error({ error: disconnectError }, "Database cleanup failed");
-        });
+        logger.fatal(
+            { err: error },
+            "Application startup failed"
+        );
+
+        try {
+            await cleanupInfrastructure();
+        } catch (cleanupError) {
+            logger.error(
+                { err: cleanupError },
+                "Startup failure cleanup failed"
+            );
+        }
 
         process.exit(1);
     }
