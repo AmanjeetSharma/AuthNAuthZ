@@ -47,13 +47,8 @@ export const checkReadiness = async (): Promise<HealthCheckResult> => {
         healthy: databaseHealthy && redisHealthy,
 
         services: {
-            database: databaseHealthy
-                ? "connected"
-                : "disconnected",
-
-            redis: redisHealthy
-                ? "connected"
-                : "disconnected"
+            database: databaseHealthy ? "connected" : "disconnected",
+            redis: redisHealthy ? "connected" : "disconnected"
         },
 
         timestamp: new Date().toISOString()

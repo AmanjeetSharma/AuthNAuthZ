@@ -3,7 +3,7 @@ import { checkReadiness } from "./lifecycle/health-check.js";
 
 const router = Router();
 
-router.get("/health/live", (_req, res) => {
+router.get("/health/live", (_req, res) => { // Liveness probe endpoint: for checking if the application is running and responsive
     res.status(200).json({
         success: true,
         message: "AuthNAuthZ API is alive",
@@ -18,17 +18,13 @@ const readinessHandler: RequestHandler = async (_req, res) => {
     res.status(health.healthy ? 200 : 503).json({
         success: health.healthy,
 
-        message: health.healthy
-            ? "AuthNAuthZ API is healthy"
-            : "Service unavailable",
+        message: health.healthy ? "AuthNAuthZ API is healthy" : "Service unavailable",
 
         services: health.services,
 
         timestamp: health.timestamp
     });
 };
-
-router.get("/health", readinessHandler);
 
 router.get("/health/ready", readinessHandler);
 
