@@ -5,6 +5,7 @@ import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { connectDatabase } from "../config/database.js";
 import { connectRedis } from "../../infrastructure/redis/redis.client.js";
+import { verifyEmailTransporter } from "../../infrastructure/email/email.transporter.js";
 
 export const startup = async (): Promise<Server> => {
 
@@ -13,6 +14,15 @@ export const startup = async (): Promise<Server> => {
     await connectDatabase();
 
     await connectRedis();
+
+    try {
+        await verifyEmailTransporter();
+
+    } catch {
+        logger.warn(
+            "SMTP unavailable. Continuing startup with degraded email functionality"
+        );
+    }
 
     const server = createServer(app);
 

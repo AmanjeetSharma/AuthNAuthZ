@@ -3,6 +3,7 @@ import type { Server } from "node:http";
 import { logger } from "../config/logger.js";
 import { disconnectDatabase } from "../config/database.js";
 import { disconnectRedis } from "../../infrastructure/redis/redis.client.js";
+import { closeEmailTransporter } from "../../infrastructure/email/email.transporter.js";
 
 let isShuttingDown = false;
 
@@ -12,10 +13,11 @@ export const cleanupInfrastructure = async (): Promise<void> => {
 
     const results = await Promise.allSettled([
         disconnectRedis(),
-        disconnectDatabase()
+        disconnectDatabase(),
+        Promise.resolve().then(() => closeEmailTransporter()) // wrapped in Promise.resolve() to ensure it returns a promise even if closeEmailTransporter is synchronous
     ]);
 
-    const services = ["Redis", "PostgreSQL"];
+    const services = ["Redis", "PostgreSQL", "SMTP"];
 
     let hasFailed = false;
 
