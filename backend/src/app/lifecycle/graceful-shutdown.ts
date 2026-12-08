@@ -12,9 +12,15 @@ const SHUTDOWN_TIMEOUT = 15_000;
 export const cleanupInfrastructure = async (): Promise<void> => {
 
     const results = await Promise.allSettled([
+
         disconnectRedis(),
+
         disconnectDatabase(),
-        Promise.resolve().then(() => closeEmailTransporter()) // wrapped in Promise.resolve() to ensure it returns a promise even if closeEmailTransporter is synchronous
+
+        Promise.resolve().then(() => closeEmailTransporter())
+        // to ensure that the operation returns a Promise, even if closeEmailTransporter()
+        // returns void, so it can be safely handled by Promise.allSettled().
+
     ]);
 
     const services = ["Redis", "PostgreSQL", "SMTP"];
