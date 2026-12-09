@@ -4,7 +4,7 @@ import type {
     NextFunction
 } from "express";
 
-import { ApiError } from "../shared/ApiError.js";
+import { ApiError } from "../shared/errors/ApiError.js";
 
 export const notFoundHandler = (
     req: Request,

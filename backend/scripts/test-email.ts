@@ -9,6 +9,14 @@ import {
     emailService
 } from "../src/infrastructure/email/email.service.js";
 
+import {
+    emailVerificationTemplate
+} from "../src/infrastructure/email/templates/email-verification.template.js";
+
+import {
+    passwordResetTemplate
+} from "../src/infrastructure/email/templates/password-reset.template.js";
+
 
 const main = async (): Promise<void> => {
 
@@ -16,32 +24,35 @@ const main = async (): Promise<void> => {
 
         await verifyEmailTransporter();
 
-        const result = await emailService.send({
-
-            to: "test@example.com",
-
-            subject: "AuthNAuthZ - Email Service Test",
-
-            text: "Email service is working correctly.",
-
-            html: `
-                <h1>AuthNAuthZ</h1>
-                <h2>Email Service Test Successful</h2>
-                <p>Email service is working correctly.</p>
-            `
-
+        const verificationTemplate = emailVerificationTemplate({
+            name: "<b>Aman</b>",
+            otp: "004821",
+            expiresInMinutes: 5
         });
 
-        logger.info(
-            { result },
-            "Email service test completed successfully"
-        );
+        await emailService.send({
+            to: "test@example.com",
+            ...verificationTemplate
+        });
+
+        const resetTemplate = passwordResetTemplate({
+            name: "Aman",
+            otp: "739201",
+            expiresInMinutes: 5
+        });
+
+        await emailService.send({
+            to: "test@example.com",
+            ...resetTemplate
+        });
+
+        logger.info("Email template tests completed successfully");
 
     } catch (error) {
 
         logger.error(
             { err: error },
-            "Email service test failed"
+            "Email template tests failed"
         );
 
         process.exitCode = 1;

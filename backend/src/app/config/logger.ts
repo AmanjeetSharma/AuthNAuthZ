@@ -6,7 +6,7 @@ export const logger = pino({
     level: env.LOG_LEVEL,
 
     base: {
-        service: "authnauthz-api",
+        // service: "authnauthz-api",
     },
 
     timestamp: pino.stdTimeFunctions.isoTime,

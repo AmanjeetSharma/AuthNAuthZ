@@ -1,6 +1,6 @@
 
 import type { Request, Response, NextFunction } from "express";
-import { ApiError } from "../shared/ApiError.js";
+import { ApiError } from "../shared/errors/ApiError.js";
 import { logger } from "../app/config/logger.js";
 
 export const errorHandler = (

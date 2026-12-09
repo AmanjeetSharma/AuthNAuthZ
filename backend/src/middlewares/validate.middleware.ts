@@ -6,7 +6,7 @@ import type {
 } from "express";
 
 import { z } from "zod";
-import { ApiError } from "../shared/ApiError.js";
+import { ApiError } from "../shared/errors/ApiError.js";
 
 type RequestSource = "body" | "params" | "query";
 

@@ -14,3 +14,5 @@ export interface SendEmailResult {
 export interface EmailService {
     send(options: SendEmailOptions): Promise<SendEmailResult>;
 }
+
+export type EmailTemplate = Omit<SendEmailOptions, "to">;
