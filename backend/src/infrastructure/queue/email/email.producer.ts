@@ -11,26 +11,20 @@ import type {
 
 export class EmailProducer {
 
-    private readonly queue: Queue<EmailJobData, EmailJobResult, EmailJobName>;
+    constructor(private readonly queue: Queue<EmailJobData, EmailJobResult, EmailJobName>) { }
 
-    constructor(queue: Queue<EmailJobData, EmailJobResult, EmailJobName>) {
-        this.queue = queue;
-    }
 
-    async enqueueVerificationEmail(
-        data: EmailJobData
-    ): Promise<string> {
+    async enqueueVerificationEmail(data: EmailJobData): Promise<string> {
 
         return this.enqueue(
             EmailJobNames.EMAIL_VERIFICATION,
             data
         );
+
     }
 
 
-    async enqueuePasswordResetEmail(
-        data: EmailJobData
-    ): Promise<string> {
+    async enqueuePasswordResetEmail(data: EmailJobData): Promise<string> {
 
         return this.enqueue(
             EmailJobNames.PASSWORD_RESET,
@@ -44,7 +38,7 @@ export class EmailProducer {
         data: EmailJobData
     ): Promise<string> {
 
-        const jobId = `${name}-${data.challengeId}`;
+        const jobId = `email-${data.emailId}`;
 
         await this.queue.add(name, data, {
             jobId

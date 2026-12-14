@@ -1,3 +1,6 @@
+import type { EmailType } from "../../generated/prisma/client.js";
+
+
 export interface SendEmailOptions {
     to: string;
     subject: string;
@@ -16,3 +19,11 @@ export interface EmailService {
 }
 
 export type EmailTemplate = Omit<SendEmailOptions, "to">;
+
+export interface CreateEmailDeliveryInput {
+    userId: string;
+    recipient: string;
+    type: EmailType;
+    challengeId?: string;
+    expiresAt?: Date;
+}

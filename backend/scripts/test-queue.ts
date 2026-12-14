@@ -31,17 +31,13 @@ const main = async (): Promise<void> => {
 
         logger.info("Email queue is ready");
 
-
         const verificationData = {
-            userId: randomUUID(),
-            challengeId: randomUUID()
+            emailId: randomUUID()
         };
 
         const resetData = {
-            userId: randomUUID(),
-            challengeId: randomUUID()
+            emailId: randomUUID()
         };
-
 
         const verificationJobId =
             await emailProducer.enqueueVerificationEmail(
